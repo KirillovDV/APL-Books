@@ -18,7 +18,7 @@ case "$scenario" in
     set -- --mount "type=bind,src=$root/.work/assistant-821a3dce3b8bc2f2/assistant.koplugin,dst=/assistant,readonly"
     ;;
 esac
-docker run --rm "$@" --network none --cap-drop ALL --security-opt no-new-privileges \
+docker run --rm --user "$(id -u):$(id -g)" "$@" --network none --cap-drop ALL --security-opt no-new-privileges \
   --read-only --tmpfs /tmp:rw,nosuid,size=640m \
   --mount "type=bind,src=$root/.work/linux/lib/koreader,dst=/ko,readonly" \
   --mount "type=bind,src=$root/.work/fixtures,dst=/fixtures,readonly" \
