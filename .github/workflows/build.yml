@@ -40,4 +40,11 @@ jobs:
           grep -F "version = \"${GITHUB_REF_NAME#v}\"" books.koplugin/_meta.lua
           cd dist
           sha256sum -c SHA256SUMS
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release download "$GITHUB_REF_NAME" --pattern APL-Books.zip --pattern SHA256SUMS --dir published
+            cmp SHA256SUMS published/SHA256SUMS
+            cmp APL-Books.zip published/APL-Books.zip
+            echo "Published assets match this build."
+            exit 0
+          fi
           gh release create "$GITHUB_REF_NAME" APL-Books.zip SHA256SUMS --verify-tag --prerelease --title "APL-Books ${GITHUB_REF_NAME#v} · Public Beta" --notes-file ../CHANGELOG.md
