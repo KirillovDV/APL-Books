@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="368" viewBox="0 0 1240 368" role="img" aria-label="APL-Books · A reading interface for KOReader · Public beta">
+<defs>
+ <clipPath id="window"><rect width="1240" height="368" rx="28"/></clipPath>
+ <pattern id="lines" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><path stroke="#222" stroke-width="1.8" d="M0 0V6"/></pattern>
+</defs>
+<g clip-path="url(#window)">
+ <path fill="#efeee9" d="M0 0h1240v368H0z"/>
+ <circle cx="1010" cy="156" r="220" fill="url(#lines)"/>
+ <circle cx="1010" cy="156" r="168" fill="#efeee9"/>
+ <circle cx="1010" cy="118" r="56" fill="#20201f"/>
+ <path fill="#20201f" d="M660 368Q832 159 1009 315Q1109 196 1240 201V368"/>
+ <g stroke="#efeee9" stroke-width="4" fill="none">
+ <path d="M720 368Q869 216 1009 328Q1109 223 1240 221"/>
+ <path d="M749 368Q877 244 1009 340Q1110 244 1240 242"/>
+ <path d="M777 368Q883 270 1009 352Q1117 264 1240 263"/>
+ <path d="M805 368Q895 294 1009 364Q1120 285 1240 284"/>
+ </g>
+ <g fill="#20201f">
+ <text x="68" y="83" font-family="monospace" font-size="20" letter-spacing="4">KOREADER   /   PUBLIC BETA</text>
+ <text x="61" y="219" font-family="Georgia,serif" font-size="124" letter-spacing="-5">APL-Books</text>
+ <text x="70" y="294" font-family="Arial,sans-serif" font-size="30">Your library, one swipe away.</text>
+ </g>
+</g></svg>

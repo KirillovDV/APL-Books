@@ -1,0 +1,20 @@
+# Sleep artwork · Иллюстрации для режима сна
+
+Три иллюстрации созданы с помощью генератора изображений OpenAI. Файлы PNG находятся в папке `books.koplugin/wallpapers`.
+## Маяк
+
+[01-Lighthouse.png](../books.koplugin/wallpapers/01-Lighthouse.png)
+
+Use case: illustration-story. Asset type: standalone full-bleed artwork for a monochrome electronic-ink reader asleep. Portrait 3:4 aspect ratio. Create one gorgeous, original, meticulously carved black-and-white wood engraving in the tradition of illustrated literary editions. Strong clear silhouette, decisive ink masses against clean paper whites, a few crisp, evenly spaced lines of hatching for gray tones, intentional quiet areas, readable on a 7-inch e-ink screen. Elegant and dreamlike. Pure neutral black and white only. The entire output is the illustration itself, edge to edge without margins. No frame, border, lettering, numbers, signatures, emblems, devices, interface, title or watermark. Keep the essential subject away from the edges so a slight centered crop remains beautiful. A solitary bright white lighthouse rising from dark jagged rock in a moonlit northern sea. Three-quarter view of a small keeper's cottage at its foot. A white beam cuts through a layered, almost black sky with a narrow crescent moon. A few gulls, alternating ribbons of white surf and carved dark waves curl right across the lower edge. Medium-wide view with strong asymmetry, bold shapes and luminous foam. No people.
+
+## Кот у окна
+
+[02-Window.png](../books.koplugin/wallpapers/02-Window.png)
+
+Use case: illustration-story. Asset type: standalone full-bleed artwork for a monochrome electronic-ink reader asleep. Portrait 3:4 aspect ratio. Create one gorgeous, original, meticulously carved black-and-white wood engraving in the tradition of illustrated literary editions. Strong clear silhouette, decisive ink masses against clean paper whites, a few crisp, evenly spaced lines of hatching for gray tones, intentional quiet areas, readable on a 7-inch e-ink screen. Elegant and dreamlike. Pure neutral black and white only. The entire output is the illustration itself, edge to edge without margins. No frame, border, lettering, numbers, signatures, emblems, devices, interface, title or watermark. Keep the essential subject away from the edges so a slight centered crop remains beautiful. Inside a quiet, old bookshop. A curled black cat with closed eyes asleep on a cushion on a deep window seat. Daylight pours through a tall arched window showing pale snow, bare branches and distant rooftops. Stacks of worn books, all spines blank, and the silhouette of a slender trailing plant frame the scene. A black foreground and large white shape of light behind the cat. Seen close enough to clearly see the peaceful cat. No people.
+
+## Тихое озеро
+
+[03-Pines.png](../books.koplugin/wallpapers/03-Pines.png)
+
+Use case: illustration-story. Asset type: standalone full-bleed artwork for a monochrome electronic-ink reader asleep. Portrait 3:4 aspect ratio. Create one gorgeous, original, meticulously carved black-and-white wood engraving in the tradition of illustrated literary editions. Strong clear silhouette, decisive ink masses against clean paper whites, a few crisp, evenly spaced lines of hatching for gray tones, intentional quiet areas, readable on a 7-inch e-ink screen. Elegant and dreamlike. Pure neutral black and white only. The entire output is the illustration itself, edge to edge without margins. No frame, border, lettering, numbers, signatures, emblems, devices, interface, title or watermark. Keep the essential subject away from the edges so a slight centered crop remains beautiful. A still misty mountain lake at dawn. Sparse, sweeping dark pine boughs and needles in the foreground, with a small empty wooden rowboat moored on the water. Vertical reflected pines break into short black ripples. Mist-white ribbons wind through five layers of mountains that recede into an almost white sky. Two distant soaring birds, a pale rising sun and a vast sense of stillness. Airy high-key composition, not a night scene. No people or buildings.

@@ -1,0 +1,28 @@
+return function(t)
+    local sim,a,q,ui=dofile("/tests/aifixture.lua")(t)
+    local p=ui.books
+    local s=p:open("allMenus") t.wait(.15)
+    local item,parent=s:find("ai_assistant")
+    t.ok(not not item,"Assistant in registered reader menu")
+    s:menuRow(item,parent)[2]() t.wait(.15) t.expect("aiHome")
+    t.press("insights") t.expect("aiOptions") t.shot("aiInsights")
+    t.press("option:1") t.press("confirm")
+    local r=sim.waitFor("aiChat").chat
+    t.ok(r.viewer and r.turns[2].text==sim.answer,"feature result in Books chat")
+    t.shot("aiBook")
+    sim.answer="Встреча с Настенькой."
+    sim.ask("Какой эпизод важнее?")
+    t.ok(#r.turns==4 and r.turns[4].text==sim.answer,"follow-up in book analysis")
+    t.press("message:4") t.wait(.25)
+    t.ok(t.top().books_article,"original rich text engine")
+    t.shot("aiArticle")
+    t.top():onClose() t.wait(.25)
+    t.press("plus") t.expect("aiPlus") t.shot("aiPlus")
+    t.press("save") t.wait(1.7)
+    local file=require("feature/notebook").getBookModeNotebookPath(a)
+    local f=assert(io.open(file,"r"))
+    local text=f:read("*a") f:close()
+    t.ok(text:find(sim.answer,1,true) and not text:find("[BOOK TEXT",1,true),"conversation in real book notebook without hidden context")
+    t.press("back") t.expect("aiOptions") t.press("back")
+    t.press("notebook") t.expect("aiNotes") t.shot("aiNotes")
+end

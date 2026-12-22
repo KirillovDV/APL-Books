@@ -1,0 +1,43 @@
+name: Build
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 scripts/locales.py && python3 scripts/package.py
+      - run: python3 scripts/check.py --packaged -j 2 welcome update library themes aiinstalled
+      - uses: actions/upload-artifact@v4
+        with:
+          name: APL-Books
+          path: dist/
+  release:
+    if: startsWith(github.ref, 'refs/tags/v') && github.event_name == 'push'
+    needs: verify
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: APL-Books
+          path: dist
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          grep -F "version = \"${GITHUB_REF_NAME#v}\"" books.koplugin/_meta.lua
+          cd dist
+          sha256sum -c SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" APL-Books.zip SHA256SUMS --verify-tag --prerelease --title "APL-Books ${GITHUB_REF_NAME#v} · Public Beta" --notes-file ../CHANGELOG.md

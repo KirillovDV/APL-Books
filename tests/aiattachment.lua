@@ -1,0 +1,26 @@
+return function(t)
+    local sim,a,q,ui=dofile("/tests/aifixture.lua")(t)
+    local p=ui.books
+    a.settings:saveSetting("use_websearch","test-search")
+    p:emit("AskAIQuestion") t.wait(.2)
+    local s=t.expect("aiChat")
+    t.press("input") local d=t.dialog("Сообщение")
+    d:setInputText("Можно короткий пересказ?") d.books_more() t.wait(.2)
+    t.press("context") t.press("prior") t.press("chapter") t.press("web")
+    t.press("back") t.press("back") t.shot("aiReadyAttachment")
+    local r=s:f().chat
+    t.ok(r.context=="chapter" and r.web and r.draft=="Можно короткий пересказ?" and #sim.requests==0,"show exactly which attachments are pending")
+    t.press("attachment") t.press("back")
+    t.press("removeAttachment")
+    t.ok(not r.web and not r.context and r.draft~="","remove attachment and search without erasing draft")
+    t.press("send") sim.waitFor("aiChat")
+    local sent=sim.requests[1]
+    t.ok(sent.opts.use_websearch=="none" and sent.history[#sent.history].content==r.turns[1].text,"removed attachments do not reach handler")
+    t.press("plus") t.press("context") t.press("web") t.press("back") t.press("back")
+    t.press("newChat")
+    t.ok(not s:f().chat.web and r.web,"web search stays in the chat where it was enabled")
+    t.press("history") t.press("chat:1")
+    t.ok(s:f().chat==r and r.web,"returning to previous chat restores search mode")
+    t.press("plus") t.press("reset") t.press("confirm")
+    t.ok(not s:f().chat.web and not s:f().chat.context,"reset removes web search and context")
+end

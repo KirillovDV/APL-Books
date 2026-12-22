@@ -1,0 +1,22 @@
+return function(t)
+    local sim,a,q,ui=dofile("/tests/aifixture.lua")(t)
+    local p=ui.books
+    local s=p:open("aiHome") t.wait(.2)
+    t.press("notebook") t.press("settings") t.press("option:1")
+    t.ok(a.settings:isTrue("auto_save_to_notebook"),"Assistant automatic notebook setting")
+    t.press("back") t.press("back") t.press("ask")
+    local r=sim.ask("О чём идёт речь?")
+    t.press("back") t.wait(.35)
+    local file=require("feature/notebook").getBookModeNotebookPath(a)
+    local function contents() local f=assert(io.open(file,"rb")) local x=f:read("*a") f:close() return x end
+    local first=contents()
+    t.ok(first:find(sim.answer,1,true) and r.saved==2,"auto-save writes one exchange to book notebook")
+    t.press("history") t.press("chat:1") t.press("back")
+    t.ok(contents()==first,"no duplicate after reopening chat")
+    t.press("notebook") t.press("options") t.expect("rows") t.shot("aiNoteActions")
+    t.press("delete") t.press("cancel")
+    t.ok(contents()==first,"notebook delete cancelled")
+    t.press("view") t.wait(.4)
+    t.ok(t.top()._assistant==a,"native notebook markdown renderer")
+    t.shot("aiNoteView")
+end

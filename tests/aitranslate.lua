@@ -1,0 +1,20 @@
+return function(t)
+    local sim,a,q,ui=dofile("/tests/aifixture.lua")(t)
+    a.settings:saveSetting("ai_translate_override",true)
+    a.settings:delSetting("ai_smart_dictionary")
+    require("core/hooks").syncTranslateOverride(a)
+    sim.selectText()
+    require("ui/translator"):showTranslation("ночь") t.wait(.25)
+    t.expect("aiTranslateChoice") t.shot("aiTranslateChoice")
+    t.press("lookup") sim.waitFor("aiChat")
+    t.ok(a.settings:isTrue("ai_smart_dictionary"),"smart lookup choice kept in Assistant")
+    t.press("back") t.expect("selection")
+    a.settings:saveSetting("auto_annotate_translation",true)
+    sim.answer="It was a wonderful night, such a night..."
+    t.press("07_translate") t.wait(1.3)
+    local note=ui.annotation.annotations[1]
+    t.ok(t.top().books_translation and note and note.note:find("wonderful night",1,true),"KOReader translate override adds the original annotation")
+    t.shot("aiTranslated")
+    t.tap(330,506) t.wait(.3)
+    t.ok(t.top()==ui and not t.layer(),"tap dismisses translation")
+end

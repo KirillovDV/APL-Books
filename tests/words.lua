@@ -1,0 +1,30 @@
+return function(t)
+    t.wait(3.1)
+    local s=t.expect("home")
+    local store=assert(package.loaded.db)
+    t.press("tab:search") t.press("vocabbuilder") t.expect("words")
+    t.ok(s:f().count==0,"empty word list")
+    local now=os.time()
+    for i,word in ipairs({"дымка","набережная","призрачный","переулок","озарение","прохожий","сумерки","робость","трепет","безмолвие","упоение"}) do
+        store:insertOrUpdate({word=word,book_title="Белые ночи",time=now+i})
+    end
+    store:insertOrUpdate({word="мечтатель",book_title="Белые ночи",time=now-680,
+        prev_context="Я ",next_context=", а не судья."})
+    t.press("filter:1") t.shot("words")
+    t.ok(s:f().count==12 and s:f().pages==2,"paginated words from native database")
+    t.press("nextPage") t.press("word:9") t.expect("word") t.press("back")
+    t.press("filter:2") t.ok(s:f().count==1,"due words only")
+    t.press("word:1") t.shot("word")
+    t.press("lookup") t.wait(.95) t.expect("definition")
+    t.press("back") t.wait(.22) t.expect("word")
+    t.press("got")
+    local saved=store:hasWord("мечтатель")
+    t.ok(saved.streak_count==1 and saved.due_time>=now+1800,"native review schedule updated")
+    t.ok(s:f().count==0,"reviewed item left due list")
+    t.press("filter:1") t.press("nextPage") t.press("word:12") t.press("forgot")
+    t.ok(store:hasWord("мечтатель").streak_count==0,"native forgotten word")
+    t.press("filter:1") t.press("word:1")
+    local name=s:f().item.word
+    t.press("remove") t.press("cancel") t.ok(store:hasWord(name),"cancel word deletion")
+    t.press("remove") t.press("confirm") t.ok(not store:hasWord(name) and s:f().count==11,"delete selected word")
+end

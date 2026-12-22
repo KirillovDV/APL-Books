@@ -1,0 +1,52 @@
+return function(t)
+    local M=require("ui/uimanager")
+    local Notify=require("ui/widget/notification")
+    local Info=require("ui/widget/infomessage")
+    t.wait(3.15)
+    local s=t.expect("home")
+    t.press("read") t.wait(1.1)
+    local ui=t.reader()
+    local page=ui:getCurrentPage()
+    local function notify(message)
+        t.ok(Notify:notify(message,Notify.SOURCE_ALWAYS_SHOW),"delivered notification")
+        t.wait(.17)
+        local toast=t.top()
+        t.ok(toast.books_toast and toast.frame.dimen.y>850,"bottom alert painted")
+        return toast
+    end
+    local first=notify("Позиция сохранена · Страница "..page)
+    t.shot("toast")
+    local second=notify("Добавлено в избранное")
+    t.shot("multipleToasts")
+    local b1,b2=first.frame.dimen,second.frame.dimen
+    t.ok(b2.y+b2.h<b1.y,"notifications stack without overlap")
+    t.ok(Notify:getPastMessages()[1]:find("избранное"),"native notification history")
+    t.tap(590,490) t.wait(.3)
+    t.ok(ui:getCurrentPage()==page+1 and not first._shown_idx and not second._shown_idx,"tap closes both and turns page")
+    ui.books:toggleNight() t.wait(.4)
+    local day=notify("Дневной режим")
+    t.shot("toastDay")
+    t.wait(2.05) t.ok(not day._shown_idx,"original notification timeout")
+    ui.books:toggleNight() t.wait(.4)
+    local closed=0
+    local msg=Info:new{text="Настройки сохранены",timeout=10,dismiss_callback=function() closed=closed+1 end}
+    M:show(msg) t.wait(.22)
+    t.ok(msg.books_message and msg:getVisibleArea(),"short notice in movable container")
+    t.shot("infoSheet")
+    t.tap(415,450)
+    t.ok(closed==1 and msg._timeout_func==nil and ui:getCurrentPage()==page+1,"modal message absorbs tap and calls dismissal once")
+    local warn=Info:new{text="Внимание",icon="notice-warning",timeout=.6}
+    M:show(warn) t.wait(.1)
+    t.ok(not warn.books_message and t.top()==warn,"important alert keeps native icon")
+    t.wait(.68) t.ok(t.top()~=warn,"original warning timeout")
+    local hidden=Info:new{text="Ожидание",show_delay=4,dismiss_callback=function() closed=closed+1 end}
+    M:show(hidden) t.wait(.15)
+    t.ok(hidden.invisible and hidden._delayed_show_action,"delayed notice hidden")
+    M:close(hidden) t.wait(.13)
+    t.ok(not hidden._delayed_show_action and closed==2,"cancel pending notice")
+    ui.books:save("style",false)
+    local plain=Info:new{text="Уведомление"}
+    M:show(plain) t.wait(.18)
+    t.ok(plain.books_message and t.top()==plain,"reading cannot revert to native messages")
+    M:close(plain)
+end

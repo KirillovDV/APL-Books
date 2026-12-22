@@ -1,0 +1,37 @@
+return function(t)
+    local sim,a,q,ui=dofile("/tests/aifixture.lua")(t)
+    local p=ui.books
+    p:toggleNight() t.wait(.4)
+    t.shot("aiHomeDay") t.press("ai")
+    local s=t.expect("aiChat")
+    t.press("plus") t.press("context") t.shot("aiGeneralContext")
+    t.press("chooseBook") t.expect("aiBooks") t.shot("aiBooks")
+    t.press("book:1") t.expect("aiChat") t.shot("aiPinned")
+    local info=s:f().chat.info
+    t.ok(info and info.title~="" and not info.file and #sim.requests==0,"local metadata preview, no implicit request")
+    sim.answer="Это история о мечтателе и его встрече с Настенькой."
+    local r=sim.ask("О чём эта книга?")
+    local sent=sim.requests[1].history
+    local label="Название книги: "..info.title..(info.author~="" and "\nАвтор: "..info.author or "")
+    t.ok(#sent==2 and sent[2].content=="О чём эта книга?\n\n"..label,"exactly the chosen title and author")
+    t.shot("aiPinnedAnswer")
+    t.press("unpin")
+    sim.ask("Продолжи")
+    sent=sim.requests[2].history
+    t.ok(not r.info and sent[2].content=="О чём эта книга?" and sent[#sent].content=="Продолжи","unpin removes metadata from future requests")
+    t.press("newChat") t.press("input")
+    local draft=t.dialog("Сообщение")
+    draft:setInputText("Ещё не отправлено")
+    draft.books_cancel() t.wait(.25)
+    t.press("newChat")
+    t.press("history") t.shot("aiDraft") t.press("chat:1")
+    t.ok(s:f().chat.draft=="Ещё не отправлено" and #sim.requests==2,"switch back to an unsent draft")
+    t.press("back") t.press("read") t.wait(2)
+    local reader=t.reader()
+    t.ok(reader and reader.books.ai and #reader.books.ai.log.list(reader.books)==0,"document chat cannot see Home conversations")
+    reader.books:emit("AskAIQuestion") t.wait(.2)
+    t.ok(t.expect("aiChat"):f().chat.source==reader.document.file,"book scope uses its own file")
+    t.press("back") t.swipe(315,844,"north",419) t.wait(1.75)
+    t.expect("home") t.press("ai")
+    t.ok(t.expect("aiChat"):f().chat.draft=="Ещё не отправлено","Home remembers unsent text across a book round trip")
+end

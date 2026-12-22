@@ -1,0 +1,10 @@
+return function(t)
+    t.wait(3.25)
+    local ui=t.reader()
+    t.ok(ui.assistant and not ui.assistant.querier and ui.books.ai,"installed with no profile")
+    ui.books:emit("AskAIQuestion") t.wait(.25)
+    t.expect("aiSetup") t.shot("aiSetup")
+    t.press("addProvider") t.expect("aiOptions")
+    t.press("back") t.press("back")
+    t.ok(t.top()==ui and not t.layer(),"back to reading without a configured provider")
+end

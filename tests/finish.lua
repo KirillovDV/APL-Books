@@ -1,0 +1,27 @@
+return function(t)
+    t.wait(3.05)
+    local ui=t.reader()
+    local p=ui.books
+    local file=ui.document.file
+    local function last()
+        p:emit("GotoPage",ui.document:getPageCount())
+        t.wait(.25)
+        t.ok(ui:getCurrentPage()==ui.document:getPageCount(),"go to last page")
+        t.tap(580,464) t.wait(.27)
+    end
+    last() t.expect("endbook")
+    t.shot("endbook")
+    t.press("review") t.press("star:5") t.press("save")
+    t.ok(ui.doc_settings:readSetting("summary").rating==5,"review at end")
+    t.press("begin") t.wait(.25)
+    t.ok(ui:getCurrentPage()==1,"return to first page")
+    G_reader_settings:saveSetting("end_document_action","goto_beginning")
+    last()
+    t.ok(not p.layer and ui:getCurrentPage()==1,"native end-of-book preference runs unchanged")
+    G_reader_settings:saveSetting("end_document_action","pop-up")
+    last() t.expect("endbook") t.press("finish") t.wait(1.2)
+    local s=t.expect("home")
+    local info=require("docsettings"):open(file):readSetting("summary")
+    t.ok(info.rating==5 and info.status=="complete","rating and completed status persisted")
+    t.shot("finished")
+end

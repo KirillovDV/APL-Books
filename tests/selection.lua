@@ -1,0 +1,70 @@
+return function(t)
+    local M=require("ui/uimanager")
+    t.wait(3.05)
+    local ui=t.reader()
+    local h=ui.highlight
+    local function selectLine(y)
+        t.gesture("hold",95,y)
+        t.gesture("hold_pan",389,y)
+        t.gesture("hold_release",390,y)
+        t.wait(.15)
+        local s=t.expect("selection")
+        t.ok(h.selected_text and #h.selected_text.text>4,"selected document text")
+        print("SELECTED",h.selected_text.text)
+        return s
+    end
+    selectLine(186)
+    t.shot("selection")
+    t.press("more") t.expect("selectionMore") t.shot("selectionMore")
+    t.press("back") t.press("02_highlight") t.wait(.3)
+    t.ok(#ui.annotation.annotations==1 and ui.annotation.annotations[1].drawer,"native highlight")
+    t.shot("highlighted")
+    local function noteForm()
+        local d
+        for _,e in ipairs(M._window_stack) do if e.widget.books_note then d=e.widget end end
+        return t.ok(d,"note sheet")
+    end
+    local function tapButton(d,id)
+        for _,b in ipairs(d.books_hits) do
+            if b.id==id then t.tap(b.x+b.w/2,b.y+b.h/2) return end
+        end
+        error("no note button "..id)
+    end
+    selectLine(268) t.press("04_add_note")
+    local d=noteForm()
+    t.tap(48,671)
+    t.ok(#d:getInputText()>0,"virtual keyboard entry")
+    d:setInputText("Город словно разговаривает с героем.") t.wait(.3)
+    t.shot("note")
+    tapButton(d,"save")
+    t.ok(#ui.annotation.annotations==2 and ui.annotation.annotations[2].note=="Город словно разговаривает с героем.","saved annotation content")
+    selectLine(376) t.press("04_add_note")
+    d=noteForm() tapButton(d,"cancel")
+    t.ok(#ui.annotation.annotations==2,"cancel rolls back temporary highlight")
+    t.tap(577,801) t.press("toc") t.press("section:3") t.shot("notesFilled")
+    t.press("item:2") t.press("editNote")
+    d=noteForm() d:setInputText("Моя правка.") t.wait()
+    tapButton(d,"save")
+    t.ok(ui.annotation.annotations[2].note=="Моя правка.","edit note")
+    t.shot("editmark")
+    t.press("detail") t.expect("detail") t.shot("noteFull") t.press("back")
+    t.press("markColor") t.expect("markColor") t.shot("markColor")
+    t.press("color:blue") t.ok(ui.annotation.annotations[2].color=="blue","set highlight color in Books")
+    t.press("markBounds") t.expect("markBounds") t.shot("markBounds") t.press("back")
+    local mark=ui.annotation.annotations[2]
+    local original=mark.text
+    t.press("style") t.expect("markedtext") t.shot("markedtext")
+    t.press("drawer:underscore") t.ok(mark.drawer=="underscore","highlight style updated")
+    t.press("quote") t.submit("Уточнение к цитате")
+    t.ok(mark.text=="Уточнение к цитате" and mark.text_edited,"edit native quote")
+    t.press("resetQuote") t.ok(mark.text==original and not mark.text_edited,"restore original quote")
+    t.press("deleteMark") t.press("cancel") t.ok(#ui.annotation.annotations==2,"cancel highlight deletion")
+    t.press("back") t.press("back") t.tap(76,182)
+    t.swipe(320,840,"north",520) t.wait(.9)
+    t.expect("home") t.press("read") t.wait(1.1)
+    t.ok(t.reader().annotation.annotations[2].note=="Моя правка.","annotation persisted")
+    t.ok(t.reader().annotation.annotations[2].drawer=="underscore","underline persisted")
+    t.tap(577,801) t.press("toc") t.press("section:3") t.press("item:2")
+    t.press("deleteMark") t.press("confirm")
+    t.ok(#t.reader().annotation.annotations==1,"remove highlight and note after confirmation")
+end
